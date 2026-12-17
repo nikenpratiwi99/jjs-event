@@ -14,24 +14,81 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
 
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        xmasSage: '#6E8575',      /* Soft Eucalyptus Sage */
-                        xmasRose: '#C98A8A',      /* Soft Dusty Rose */
-                        xmasRoseDark: '#A86969',  /* Deeper Dusty Rose for Hover */
-                        xmasGold: '#C9A875',      /* Muted Champagne Gold */
-                        xmasCream: '#FCF8F4',     /* Warm Soft Ivory */
-                        xmasBlush: '#F4E9E7',     /* Soft Blush Tint */
-                        xmasInk: '#3B322C',       /* Soft Espresso Text */
-                    },
-                    fontFamily: {
-                        royal: ['Cinzel', 'serif'],
-                        serif: ['Playfair Display', 'serif'],
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
+        // Built-in soft Web Audio music box fallback (no external MP3 needed!)
+        let musicBoxInterval = null;
+        let isMusicBoxPlaying = false;
+        let audioCtx = null;
+
+        function startMusicBox() {
+            if (isMusicBoxPlaying) return;
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === "suspended") audioCtx.resume();
+                isMusicBoxPlaying = true;
+
+                // Soft festive "We Wish You a Merry Christmas" music box notes (Hz)
+                const notes = [
+                    392.00, 523.25, 523.25, 587.33, 523.25, 493.88, 440.00, 440.00,
+                    440.00, 587.33, 587.33, 659.25, 587.33, 523.25, 493.88, 392.00,
+                    392.00, 659.25, 659.25, 698.46, 659.25, 587.33, 523.25, 440.00,
+                    392.00, 392.00, 440.00, 587.33, 493.88, 523.25, 0
+                ];
+                let idx = 0;
+
+                musicBoxInterval = setInterval(() => {
+                    if (!isMusicBoxPlaying) return;
+                    const freq = notes[idx % notes.length];
+                    idx++;
+                    if (freq <= 0) return;
+
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.65);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.68);
+                }, 460);
+            } catch (e) {
+                console.warn("AudioContext not supported:", e);
+            }
+        }
+
+        function stopMusicBox() {
+            isMusicBoxPlaying = false;
+            if (musicBoxInterval) {
+                clearInterval(musicBoxInterval);
+                musicBoxInterval = null;
+            }
+        }
+
+        // Stage 1 -> Stage 2: Open Invitation from Landing Cover
+        function openInvitation() {
+            const cover = document.getElementById("cover-screen");
+            if (cover) {
+                cover.classList.add("is-opened");
+            }
+            document.body.classList.remove("overflow-hidden");
+
+            // Show floating spinning vinyl disc only on the main page
+            const musicWidget = document.getElementById("floating-music-widget");
+            if (musicWidget) {
+                musicWidget.classList.remove("hidden");
+                musicWidget.classList.add("flex");
+            }
+
+            // Try auto-playing local MP3 on user gesture; fallback to built-in music box if missing
+            const bgAudio = document.getElementById("bg-audio");
+            if (bgAudio) {
+                bgAudio.play().catch(() => {
+                    startMusicBox();
+                });
+            } else {
+                startMusicBox();
             }
         }
     </script>
@@ -264,12 +321,12 @@
                     <p class="text-xs font-semibold uppercase tracking-wider text-xmasSage mb-2.5">
                         2. Will You Join Us?
                     </p>
-                    <div class="grid grid-cols-2 gap-3">
-                        <button id="btn-yes" type="button" onclick="selectRSVP('Yes')" class="py-3 px-4 rounded-xl border-2 border-xmasSage/30 bg-xmasCream text-xmasSage font-semibold text-sm transition hover:border-xmasSage cursor-pointer flex items-center justify-center gap-1.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                        <button id="btn-yes" type="button" onclick="selectRSVP('Yes')" class="w-full py-3 px-3 rounded-xl border-2 border-xmasSage/30 bg-xmasCream text-xmasSage font-semibold text-sm transition hover:border-xmasSage cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap">
                             <span>✅</span>
                             <span>Yes, I’m In!</span>
                         </button>
-                        <button id="btn-no" type="button" onclick="selectRSVP('No')" class="py-3 px-4 rounded-xl border-2 border-xmasRose/30 bg-xmasCream text-xmasRoseDark font-semibold text-sm transition hover:border-xmasRose cursor-pointer flex items-center justify-center gap-1.5">
+                        <button id="btn-no" type="button" onclick="selectRSVP('No')" class="w-full py-3 px-3 rounded-xl border-2 border-xmasRose/30 bg-xmasCream text-xmasRoseDark font-semibold text-sm transition hover:border-xmasRose cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap">
                             <span>🤍</span>
                             <span>Can’t Make It</span>
                         </button>
@@ -359,24 +416,24 @@
         // Stage 1 -> Stage 2: Open Invitation from Landing Cover
         function openInvitation() {
             const cover = document.getElementById("cover-screen");
-            if (cover) {
-                cover.classList.add("is-opened");
-            }
-            document.body.classList.remove("overflow-hidden");
-
-            // Show floating spinning vinyl disc only on the main page
-            const musicWidget = document.getElementById("floating-music-widget");
-            if (musicWidget) {
-                musicWidget.classList.remove("hidden");
-                musicWidget.classList.add("flex");
-            }
-
-            // Try auto-playing local MP3 on user gesture (works on iOS & Android if file exists)
+            // Try auto-playing local MP3 straight from the chorus/highlight (18s)
             const bgAudio = document.getElementById("bg-audio");
             if (bgAudio) {
-                bgAudio.play().catch(() => {
-                    // Fallback: user can tap the spinning disc to open Spotify mini-player
-                });
+                const startHighlight = () => {
+                    try {
+                        bgAudio.currentTime = 18; // Jump right to "Last Christmas, I gave you my heart..."
+                    } catch (e) {}
+                    bgAudio.play().catch(() => {
+                        // Fallback: user can tap the spinning disc to open Spotify mini-player
+                    });
+                };
+
+                if (bgAudio.readyState >= 1) {
+                    startHighlight();
+                } else {
+                    bgAudio.addEventListener("loadedmetadata", startHighlight, { once: true });
+                    bgAudio.play().catch(() => {});
+                }
             }
         }
 
@@ -409,16 +466,7 @@
             modal.classList.remove("hidden");
             modal.classList.add("flex");
         }
-
-        function closeRSVPModal(event) {
-            if (event && event.target !== event.currentTarget) return;
-            const modal = document.getElementById("rsvp-modal");
-            if (!modal) return;
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        }
-
-        // Toggle Floating Music Popup (also toggles MP3 play/pause if loaded)
+        // Toggle Floating Music Popup (also toggles MP3 or built-in music box play/pause)
         function toggleMusicPopup() {
             const bgAudio = document.getElementById("bg-audio");
             const vinylDisc = document.getElementById("vinyl-disc");
@@ -431,6 +479,15 @@
                     if (vinylDisc) vinylDisc.classList.remove("disc-spinning");
                 }
                 return;
+            }
+
+            // If built-in music box is active, toggle it and also open/close the Spotify popup
+            if (isMusicBoxPlaying) {
+                stopMusicBox();
+                if (vinylDisc) vinylDisc.classList.remove("disc-spinning");
+            } else {
+                startMusicBox();
+                if (vinylDisc) vinylDisc.classList.add("disc-spinning");
             }
 
             const popup = document.getElementById("music-popup");
@@ -535,13 +592,13 @@
             const btnYes = document.getElementById("btn-yes");
             const btnNo = document.getElementById("btn-no");
 
-            btnYes.className = "py-3 px-4 rounded-xl border-2 border-xmasSage/30 bg-xmasCream text-xmasSage font-semibold text-sm transition hover:border-xmasSage cursor-pointer flex items-center justify-center gap-1.5";
-            btnNo.className = "py-3 px-4 rounded-xl border-2 border-xmasRose/30 bg-xmasCream text-xmasRoseDark font-semibold text-sm transition hover:border-xmasRose cursor-pointer flex items-center justify-center gap-1.5";
+            btnYes.className = "w-full py-3 px-3 rounded-xl border-2 border-xmasSage/30 bg-xmasCream text-xmasSage font-semibold text-sm transition hover:border-xmasSage cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap";
+            btnNo.className = "w-full py-3 px-3 rounded-xl border-2 border-xmasRose/30 bg-xmasCream text-xmasRoseDark font-semibold text-sm transition hover:border-xmasRose cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap";
 
             if (status === "Yes") {
-                btnYes.className = "py-3 px-4 rounded-xl border-2 border-xmasSage bg-xmasSage text-white font-semibold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5";
+                btnYes.className = "w-full py-3 px-3 rounded-xl border-2 border-xmasSage bg-xmasSage text-white font-semibold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap";
             } else {
-                btnNo.className = "py-3 px-4 rounded-xl border-2 border-xmasRose bg-xmasRose text-white font-semibold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5";
+                btnNo.className = "w-full py-3 px-3 rounded-xl border-2 border-xmasRose bg-xmasRose text-white font-semibold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap";
             }
         }
 
