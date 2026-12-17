@@ -223,9 +223,9 @@
                 <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-xmasBlush/60 border border-xmasRose/30">
                     <span class="text-xl shrink-0">🎁</span>
                     <div>
-                        <p class="font-semibold text-xmasRoseDark">Mini Gift Exchange</p>
+                        <p class="font-semibold text-xmasRoseDark">Mini Gift Exchange • Color Snack Theme</p>
                         <p class="text-xs text-xmasInk/75 mt-0.5 leading-relaxed">
-                            Max budget <strong>Rp15.000 / person</strong> — please wrap it in plain brown paper (e.g., <em>kertas coklat sampul buku</em>) so it stays cute &amp; mysterious!
+                            Bring a snack matching your <strong>unique assigned color</strong> (no two people get the same color!). Submit your <strong>Yes</strong> RSVP below to reveal your color.
                         </p>
                     </div>
                 </div>
@@ -410,7 +410,7 @@
         }
 
         // Open/Close RSVP Popup Modal
-        function openRSVPModal(name, status) {
+        function openRSVPModal(name, status, assignedColorObj) {
             const modal = document.getElementById("rsvp-modal");
             const emojiEl = document.getElementById("rsvp-modal-emoji");
             const titleEl = document.getElementById("rsvp-modal-title");
@@ -423,7 +423,16 @@
                 emojiEl.innerText = "🎉🎄";
                 titleEl.innerText = "Yay, Can't Wait to See You!";
                 titleEl.className = "font-royal text-xl font-bold text-xmasSage mb-2";
-                msgEl.innerHTML = `Woohoo, <strong>${name}</strong>! Your <strong>Yes</strong> RSVP is saved. Don’t forget your cute <strong>max Rp15.000 gift</strong> wrapped in plain brown paper — let’s eat steak &amp; sing karaoke together! ✨`;
+                const colorBadgeHtml = assignedColorObj
+                    ? `<div class="mt-4 p-3 rounded-2xl bg-white border border-xmasGold/40 shadow-sm">
+                         <p class="text-[10px] uppercase tracking-wider text-xmasInk/60 font-semibold mb-1.5">Your Assigned Snack Color</p>
+                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-black/10" style="background-color: ${assignedColorObj.bg};">
+                             <span class="w-4 h-4 rounded-full border border-black/15 shadow-inner" style="background-color: ${assignedColorObj.hex};"></span>
+                             <span class="font-bold text-sm" style="color: ${assignedColorObj.text};">${assignedColorObj.name}</span>
+                         </div>
+                       </div>`
+                    : "";
+                msgEl.innerHTML = `Woohoo, <strong>${name}</strong>! Your <strong>Yes</strong> RSVP is saved. Please bring a snack matching your assigned color below! ✨${colorBadgeHtml}`;
                 btnEl.className = "w-full py-3 rounded-xl bg-xmasSage hover:opacity-90 text-white font-semibold text-sm shadow-md transition cursor-pointer";
                 btnEl.innerText = "See You Soon! 🤍";
             } else {
@@ -439,6 +448,58 @@
             modal.classList.add("flex");
         }
 
+        function closeRSVPModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const modal = document.getElementById("rsvp-modal");
+            if (!modal) return;
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+        // Customize the JJS girls' names here! (Christin, Fiah, Ruth, Angel, Andrea, Odel removed)
+        const jjsMembers = [
+            "Riani",
+            "Eva",
+            "Anisa",
+            "Divany",
+            "Nelcy",
+            "Niken",
+            "Grivia",
+            "Nabila",
+            "Chintya",
+            "Nerissa",
+            "Karina",
+            "Shannia",
+            "Irene",
+            "Hepni",
+            "Syadza"
+        ];
+
+        // 15 unique, everyday snack-friendly colors (1-to-1 mapped to jjsMembers so no two people get the same color!)
+        const snackColors = [
+            { name: "Merah (Red)", hex: "#DC2626", bg: "#FEE2E2", text: "#991B1B" },
+            { name: "Biru (Blue)", hex: "#2563EB", bg: "#DBEAFE", text: "#1E40AF" },
+            { name: "Kuning (Yellow)", hex: "#FACC15", bg: "#FEF9C3", text: "#854D0E" },
+            { name: "Hijau (Green)", hex: "#16A34A", bg: "#DCFCE7", text: "#166534" },
+            { name: "Oranye (Orange)", hex: "#F97316", bg: "#FFEDD5", text: "#9A3412" },
+            { name: "Pink (Merah Muda)", hex: "#EC4899", bg: "#FCE7F3", text: "#9D174D" },
+            { name: "Ungu (Purple)", hex: "#9333EA", bg: "#F3E8FF", text: "#6B21A8" },
+            { name: "Coklat (Brown)", hex: "#78350F", bg: "#F5E6DC", text: "#5C280B" },
+            { name: "Putih (White)", hex: "#FFFFFF", bg: "#F8FAFC", text: "#334155" },
+            { name: "Hitam (Black)", hex: "#1F2937", bg: "#E5E7EB", text: "#111827" },
+            { name: "Abu-abu (Grey)", hex: "#6B7280", bg: "#F3F4F6", text: "#374151" },
+            { name: "Emas (Gold)", hex: "#D4AF37", bg: "#FEF3C7", text: "#92400E" },
+            { name: "Krem (Cream)", hex: "#E7D5B8", bg: "#FAF3E8", text: "#6B5436" },
+            { name: "Biru Muda (Light Blue)", hex: "#38BDF8", bg: "#E0F2FE", text: "#075985" },
+            { name: "Hijau Muda (Light Green)", hex: "#84CC16", bg: "#ECFCCB", text: "#3F6212" }
+        ];
+
+        // Deterministic unique color assignment per member
+        function getAssignedColor(name) {
+            const idx = jjsMembers.indexOf(name);
+            if (idx === -1) return snackColors[0];
+            return snackColors[idx % snackColors.length];
+        }
+
         // Toggle Floating Music Popup (also toggles MP3 play/pause & mute icon)
         function toggleMusicPopup() {
             const bgAudio = document.getElementById("bg-audio");
@@ -448,7 +509,6 @@
 
             if (bgAudio && bgAudio.currentSrc) {
                 if (bgAudio.paused) {
-                    bgAudio.muted = false;
                     bgAudio.play().catch(() => {});
                     if (vinylDisc) vinylDisc.classList.add("disc-spinning");
                     if (iconOn) iconOn.classList.remove("hidden");
@@ -529,31 +589,6 @@
 
         // Deployed Google Apps Script Web App URL
         const googleSheetWebAppUrl = "https://script.google.com/macros/s/AKfycbyllf3DRGP5kpqybWkZ1Vldy5H0eznVzFnPBKqlVQq8Yol2ErNnLSEu5NIHvGD-7iOk1Q/exec";
-
-        // Customize the JJS girls' names here!
-        const jjsMembers = [
-            "Riani",
-            "Eva",
-            "Anisa",
-            "Divany",
-            "Nelcy",
-            "Niken",
-            "Grivia",
-            "Nabila",
-            "Chintya",
-            "Nerissa",
-            "Karina",
-            "Shannia",
-            "Irene",
-            "Ruth",
-            "Angel",
-            "Hepni",
-            "Fiah",
-            "Syadza",
-            "Andrea",
-            "Christin",
-            "Odel"
-        ];
 
         let selectedMember = "";
         let selectedStatus = "";
@@ -665,10 +700,15 @@
             submitBtn.disabled = true;
             submitLabel.innerText = "Sending...";
 
+            const assignedColorObj = selectedStatus === "Yes" ? getAssignedColor(selectedMember) : null;
+            const noteWithColor = assignedColorObj
+                ? `${noteInput ? noteInput + " | " : ""}Snack Color: ${assignedColorObj.name}`
+                : (noteInput || "-");
+
             const payload = {
                 name: selectedMember,
                 status: selectedStatus,
-                note: noteInput || "-",
+                note: noteWithColor,
                 timestamp: new Date().toLocaleString("en-GB", { timeZone: "Asia/Jakarta" })
             };
 
@@ -684,7 +724,7 @@
 
                 if (selectedStatus === "Yes") {
                     feedback.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-medium bg-[#EDF3EE] text-[#3F5947] border border-xmasSage/40";
-                    feedback.innerHTML = `Yay, thank you <strong>${selectedMember}</strong>! Your RSVP (<strong>Yes</strong>) has been saved. Can’t wait to see you at Steak 21 BXChange! 🎄✨`;
+                    feedback.innerHTML = `Yay, thank you <strong>${selectedMember}</strong>! Your RSVP (<strong>Yes</strong>) has been saved.<br>Your snack color: <strong>${assignedColorObj.name}</strong> 🎁`;
                     if (typeof confetti === "function") {
                         confetti({
                             particleCount: 85,
@@ -698,8 +738,8 @@
                     feedback.innerHTML = `Thanks for letting us know, <strong>${selectedMember}</strong>! We’ve recorded <strong>No</strong>. Hope you can join the next JJS hangout! 🤍`;
                 }
 
-                // Show custom popup modal matching Yes (happy) or No (sad)
-                openRSVPModal(selectedMember, selectedStatus);
+                // Show custom popup modal matching Yes (happy + assigned snack color) or No (sad)
+                openRSVPModal(selectedMember, selectedStatus, assignedColorObj);
                 showToast("RSVP saved successfully! 💌");
 
                 // Keep the button disabled after successful submission
