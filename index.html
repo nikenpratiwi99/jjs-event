@@ -658,6 +658,7 @@
             selectedStatus = status;
             const btnYes = document.getElementById("btn-yes");
             const btnNo = document.getElementById("btn-no");
+            if (!btnYes || !btnNo) return;
 
             btnYes.className = "w-full py-3 px-3 rounded-xl border-2 border-xmasSage/30 bg-xmasCream text-xmasSage font-semibold text-sm transition hover:border-xmasSage cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap";
             btnNo.className = "w-full py-3 px-3 rounded-xl border-2 border-xmasRose/30 bg-xmasCream text-xmasRoseDark font-semibold text-sm transition hover:border-xmasRose cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap";
@@ -672,6 +673,7 @@
         // Helper Toast
         function showToast(msg) {
             const toast = document.getElementById("toast");
+            if (!toast) return;
             toast.innerText = msg;
             toast.classList.remove("opacity-0");
             toast.classList.add("opacity-100");
@@ -681,13 +683,161 @@
             }, 2800);
         }
 
-        // 3. Submit RSVP to Google Sheets
+        // 3. Submit RSVP to Google Sheets & Save to localStorage Cache
+        const RSVP_CACHE_KEY = "jjs_christmas_rsvp_2026";
+
+        function renderFeedbackCard(name, status, assignedColorObj) {
+            const feedback = document.getElementById("rsvp-feedback");
+            if (!feedback) return;
+
+            if (status === "Yes" && assignedColorObj) {
+                feedback.className = "mt-5 text-left";
+                feedback.innerHTML = `
+                    <!-- Music Festival / Karaoke VIP Ticket Card -->
+                    <div class="relative max-w-sm mx-auto rounded-3xl overflow-hidden bg-white border border-xmasGold/60 shadow-[0_14px_35px_rgba(110,90,78,0.16)]">
+                        <!-- Top Festival Pass Header -->
+                        <div class="bg-gradient-to-r from-xmasSage via-[#5E7465] to-xmasRose px-5 py-3.5 text-white flex items-center justify-between">
+                            <div>
+                                <p class="text-[9px] uppercase tracking-[0.22em] font-semibold opacity-90">JJS Christmas Fest • 2026</p>
+                                <p class="font-royal text-sm sm:text-base font-bold tracking-wide leading-tight mt-0.5">
+                                    Steak &amp; Karaoke Pass
+                                </p>
+                            </div>
+                            <div class="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 flex items-center justify-center text-base shrink-0">
+                                🎤
+                            </div>
+                        </div>
+
+                        <!-- Ticket Body: Guest & Event Details -->
+                        <div class="px-5 pt-4 pb-3.5 bg-xmasCream/60">
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div>
+                                    <p class="text-[9px] uppercase tracking-[0.18em] text-xmasInk/50 font-semibold">VIP Guest</p>
+                                    <p class="font-royal text-base sm:text-lg font-bold text-xmasInk leading-tight">${name}</p>
+                                </div>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-xmasSage/15 border border-xmasSage/30 text-xmasSage text-[10px] font-bold uppercase tracking-wider">
+                                    ✓ Confirmed
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-[11px] bg-white/85 rounded-2xl p-2.5 border border-xmasGold/25">
+                                <div>
+                                    <p class="text-[9px] uppercase tracking-wider text-xmasInk/45 font-semibold">Venue</p>
+                                    <p class="font-semibold text-xmasInk">Steak 21 BXChange</p>
+                                </div>
+                                <div>
+                                    <p class="text-[9px] uppercase tracking-wider text-xmasInk/45 font-semibold">Date &amp; Time</p>
+                                    <p class="font-semibold text-xmasInk">21 Dec • 18:00 WIB</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ticket Perforation Divider with Side Notches -->
+                        <div class="relative flex items-center bg-xmasCream/60">
+                            <div class="w-5 h-5 rounded-full bg-white border-r border-xmasGold/40 -ml-2.5 shrink-0"></div>
+                            <div class="flex-1 border-t-2 border-dashed border-xmasGold/55 mx-1"></div>
+                            <div class="w-5 h-5 rounded-full bg-white border-l border-xmasGold/40 -mr-2.5 shrink-0"></div>
+                        </div>
+
+                        <!-- Bottom Stub: Snack Color Pass + Decorative Barcode -->
+                        <div class="px-5 py-3.5 bg-white flex flex-col items-center text-center">
+                            <p class="text-[9px] uppercase tracking-[0.22em] text-xmasInk/55 font-semibold mb-1.5">
+                                Snack Color Pass (Mini Gift Exchange)
+                            </p>
+                            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-sm mb-3" style="background-color: ${assignedColorObj.bg}; border-color: ${assignedColorObj.hex}45;">
+                                <span class="w-3.5 h-3.5 rounded-full border border-black/15 shadow-inner shrink-0" style="background-color: ${assignedColorObj.hex};"></span>
+                                <span class="font-bold text-xs sm:text-sm tracking-wide" style="color: ${assignedColorObj.text};">${assignedColorObj.name}</span>
+                            </div>
+
+                            <!-- Decorative Mini Barcode -->
+                            <div class="w-full flex items-center justify-center gap-3 pt-2 border-t border-xmasGold/20">
+                                <div class="h-6 w-36 rounded-xs opacity-75" style="background-image: repeating-linear-gradient(to right, #3B322C 0px, #3B322C 2px, transparent 2px, transparent 4px, #3B322C 4px, #3B322C 7px, transparent 7px, transparent 9px, #3B322C 9px, #3B322C 10px, transparent 10px, transparent 13px);"></div>
+                                <span class="text-[9px] font-mono text-xmasInk/50 tracking-widest">JJS-211226</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                feedback.className = "mt-4 p-5 rounded-3xl bg-gradient-to-b from-xmasBlush/70 to-white border border-xmasRose/35 shadow-[0_10px_30px_rgba(201,138,138,0.12)] text-center";
+                feedback.innerHTML = `
+                    <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-xmasRose text-white text-lg shadow-sm mb-2.5">
+                        🤍
+                    </div>
+                    <p class="font-royal text-sm sm:text-base font-bold text-xmasRoseDark tracking-wide">
+                        RSVP Noted
+                    </p>
+                    <p class="text-xs sm:text-sm text-xmasInk/75 mt-1">
+                        Thanks for letting us know, <strong class="text-xmasInk">${name}</strong>! We’ve recorded <strong>No</strong>. Hope you can join the next JJS hangout!
+                    </p>
+                `;
+            }
+            feedback.classList.remove("hidden");
+        }
+
+        function lockRSVPForm(savedData) {
+            const noteEl = document.getElementById("guest-note");
+            const submitBtn = document.getElementById("submit-rsvp-btn");
+            const submitLabel = document.getElementById("submit-rsvp-label");
+
+            // Highlight selected member & disable all member buttons
+            document.querySelectorAll(".member-btn").forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add("cursor-not-allowed");
+                if (btn.innerText === savedData.name) {
+                    btn.className = "member-btn py-2.5 px-3 rounded-xl border-2 border-xmasSage bg-xmasSage text-white text-xs sm:text-sm font-semibold shadow-sm cursor-not-allowed";
+                } else {
+                    btn.className = "member-btn py-2.5 px-3 rounded-xl border border-xmasGold/25 bg-xmasCream/50 text-xmasInk/40 text-xs sm:text-sm font-medium cursor-not-allowed";
+                }
+            });
+
+            // Highlight selected Yes/No & disable buttons
+            selectRSVP(savedData.status);
+            const btnYes = document.getElementById("btn-yes");
+            const btnNo = document.getElementById("btn-no");
+            if (btnYes) { btnYes.disabled = true; btnYes.classList.add("cursor-not-allowed"); }
+            if (btnNo) { btnNo.disabled = true; btnNo.classList.add("cursor-not-allowed"); }
+
+            // Restore & lock note input
+            if (noteEl) {
+                if (savedData.rawNote) noteEl.value = savedData.rawNote;
+                noteEl.disabled = true;
+                noteEl.classList.add("opacity-60", "cursor-not-allowed");
+            }
+
+            // Lock submit button
+            if (submitBtn && submitLabel) {
+                submitBtn.disabled = true;
+                submitBtn.classList.add("cursor-not-allowed", "opacity-60");
+                submitLabel.innerText = "✓ RSVP Sent";
+            }
+
+            const assignedColorObj = savedData.status === "Yes" ? getAssignedColor(savedData.name) : null;
+            renderFeedbackCard(savedData.name, savedData.status, assignedColorObj);
+        }
+
+        function loadCachedRSVP() {
+            try {
+                const raw = localStorage.getItem(RSVP_CACHE_KEY);
+                if (!raw) return;
+                const savedData = JSON.parse(raw);
+                if (savedData && savedData.name && savedData.status) {
+                    selectedMember = savedData.name;
+                    selectedStatus = savedData.status;
+                    lockRSVPForm(savedData);
+                }
+            } catch (e) {}
+        }
+
         async function submitRSVPToSheet() {
             const noteInput = document.getElementById("guest-note").value.trim();
             const submitBtn = document.getElementById("submit-rsvp-btn");
             const submitLabel = document.getElementById("submit-rsvp-label");
             const feedback = document.getElementById("rsvp-feedback");
 
+            if (localStorage.getItem(RSVP_CACHE_KEY)) {
+                showToast("You have already submitted your RSVP! 💌");
+                return;
+            }
             if (!selectedMember) {
                 showToast("Please select your name first! ✨");
                 return;
@@ -722,33 +872,33 @@
                     });
                 }
 
-                if (selectedStatus === "Yes") {
-                    feedback.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-medium bg-[#EDF3EE] text-[#3F5947] border border-xmasSage/40";
-                    feedback.innerHTML = `Yay, thank you <strong>${selectedMember}</strong>! Your RSVP (<strong>Yes</strong>) has been saved.<br>Your snack color: <strong>${assignedColorObj.name}</strong> 🎁`;
-                    if (typeof confetti === "function") {
-                        confetti({
-                            particleCount: 85,
-                            spread: 70,
-                            origin: { y: 0.7 },
-                            colors: ['#6E8575', '#C98A8A', '#C9A875', '#FCF8F4']
-                        });
-                    }
-                } else {
-                    feedback.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-medium bg-xmasBlush text-xmasRoseDark border border-xmasRose/40";
-                    feedback.innerHTML = `Thanks for letting us know, <strong>${selectedMember}</strong>! We’ve recorded <strong>No</strong>. Hope you can join the next JJS hangout! 🤍`;
+                // Save to localStorage cache so data & snack color persist on reload
+                const savedData = {
+                    name: selectedMember,
+                    status: selectedStatus,
+                    rawNote: noteInput,
+                    timestamp: payload.timestamp
+                };
+                try {
+                    localStorage.setItem(RSVP_CACHE_KEY, JSON.stringify(savedData));
+                } catch (e) {}
+
+                if (selectedStatus === "Yes" && typeof confetti === "function") {
+                    confetti({
+                        particleCount: 85,
+                        spread: 70,
+                        origin: { y: 0.7 },
+                        colors: ['#6E8575', '#C98A8A', '#C9A875', '#FCF8F4']
+                    });
                 }
 
-                // Show custom popup modal matching Yes (happy + assigned snack color) or No (sad)
+                lockRSVPForm(savedData);
                 openRSVPModal(selectedMember, selectedStatus, assignedColorObj);
                 showToast("RSVP saved successfully! 💌");
-
-                // Keep the button disabled after successful submission
-                submitBtn.disabled = true;
-                submitBtn.classList.add("cursor-not-allowed", "opacity-60");
-                submitLabel.innerText = "✓ RSVP Sent";
             } catch (err) {
                 feedback.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200";
                 feedback.innerText = "Oops, something went wrong. Please try again in a moment!";
+                feedback.classList.remove("hidden");
                 submitBtn.disabled = false;
                 submitLabel.innerText = "💌 Send RSVP";
             }
@@ -806,6 +956,7 @@
 
         window.onload = function () {
             renderMemberList();
+            loadCachedRSVP();
             initDraggableDisc();
             resizeCanvas();
             createSnowflakes();
