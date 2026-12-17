@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JJS Christmas Dinner • Steak 21 BXChange Mall</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti for Festive Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        xmasSage: '#6E8575',      /* Soft Eucalyptus Sage */
+                        xmasRose: '#C98A8A',      /* Soft Dusty Rose */
+                        xmasRoseDark: '#A86969',  /* Deeper Dusty Rose for Hover */
+                        xmasGold: '#C9A875',      /* Muted Champagne Gold */
+                        xmasCream: '#FCF8F4',     /* Warm Soft Ivory */
+                        xmasBlush: '#F4E9E7',     /* Soft Blush Tint */
+                        xmasInk: '#3B322C',       /* Soft Espresso Text */
+                    },
+                    fontFamily: {
+                        royal: ['Cinzel', 'serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F6EFEA;
+            color: #3B322C;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Soft Pastel Festive Background */
+        .festive-bg {
+            background:
+                radial-gradient(circle at 18% 12%, rgba(201, 138, 138, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 82% 18%, rgba(110, 133, 117, 0.18) 0%, transparent 42%),
+                radial-gradient(circle at 50% 75%, rgba(201, 168, 117, 0.16) 0%, transparent 55%),
+                linear-gradient(180deg, #FCF8F4 0%, #F4ECE6 55%, #EFE4DD 100%);
+        }
+
+        /* Soft Rose-Gold Shimmer Title */
+        .gold-shimmer {
+            background: linear-gradient(90deg, #6E8575 0%, #C98A8A 35%, #C9A875 55%, #C98A8A 75%, #6E8575 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 5s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* Soft Frosted Glass Card */
+        .xmas-card {
+            background: rgba(255, 252, 249, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(201, 168, 117, 0.35);
+            box-shadow: 0 16px 40px rgba(110, 90, 78, 0.08);
+        }
+
+        /* Falling Snow Canvas */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Spinning Vinyl Disc Animation */
+        @keyframes spinDisc {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .disc-spinning {
+            animation: spinDisc 4.5s linear infinite;
+        }
+
+        /* Cover / Landing Page Smooth Fade Out */
+        #cover-screen {
+            transition: opacity 0.7s ease, transform 0.7s ease, visibility 0.7s ease;
+        }
+        #cover-screen.is-opened {
+            opacity: 0;
+            transform: scale(1.04);
+            visibility: hidden;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="festive-bg min-h-screen antialiased relative selection:bg-xmasRose/30 selection:text-xmasInk overflow-hidden">
+
+    <!-- Subtle Falling Snow Effect -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- STAGE 1: FULL-SCREEN LANDING PAGE (COVER) -->
+    <div id="cover-screen" class="fixed inset-0 z-50 festive-bg flex flex-col items-center justify-center px-6 text-center">
+        <div class="relative z-10 max-w-md w-full xmas-card rounded-3xl p-8 sm:p-10 border border-xmasGold/45 shadow-2xl">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-xmasRose/40 text-xmasRoseDark text-[11px] font-semibold tracking-[0.2em] uppercase shadow-sm mb-6">
+                <span>🎄</span>
+                <span>J J S • Girls Only</span>
+                <span>✨</span>
+            </div>
+
+            <p class="font-serif italic text-xmasSage text-lg mb-1">A Special Invitation</p>
+            <h1 class="font-royal text-3xl sm:text-4xl font-bold tracking-wide gold-shimmer leading-tight mb-6">
+                Christmas Dinner
+            </h1>
+
+            <button type="button" onclick="openInvitation()" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-xmasRose hover:bg-xmasRoseDark text-white font-semibold text-sm shadow-lg transition transform hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+                <span>💌</span>
+                <span>Open Invitation</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Soft Top Accent Bar -->
+    <div class="fixed top-0 left-0 w-full h-1.5 z-50 flex">
+        <div class="w-1/3 bg-xmasSage/80"></div>
+        <div class="w-1/3 bg-xmasGold/80"></div>
+        <div class="w-1/3 bg-xmasRose/80"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 pt-14 pb-20">
+
+        <!-- HERO HEADER -->
+        <header class="text-center mb-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 border border-xmasRose/40 text-xmasRoseDark text-[11px] font-semibold tracking-[0.2em] uppercase shadow-sm mb-6">
+                <span>🎄</span>
+                <span>J J S • Girls Only</span>
+                <span>✨</span>
+            </div>
+
+            <p class="font-serif italic text-xmasSage text-lg sm:text-xl mb-1">You are warmly invited, girls!</p>
+            <h1 class="font-royal text-4xl sm:text-5xl md:text-6xl font-bold tracking-wide gold-shimmer leading-tight">
+                Christmas Dinner
+            </h1>
+
+            <div class="w-24 h-px bg-gradient-to-r from-transparent via-xmasGold to-transparent mx-auto my-5"></div>
+
+            <p class="text-sm sm:text-base text-xmasInk/80 max-w-md mx-auto leading-relaxed">
+                It’s time for a cozy catch-up, laughter, and a lovely year-end dinner with <strong>J J S</strong> over warm steaks this December!
+            </p>
+        </header>
+
+        <!-- COUNTDOWN CARD -->
+        <section class="xmas-card rounded-3xl p-6 sm:p-8 text-center mb-6">
+            <p class="text-[11px] uppercase tracking-[0.22em] text-xmasSage font-semibold mb-4">
+                ⏳ Counting Down to Dinner
+            </p>
+            <div class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto">
+                <div class="bg-white rounded-2xl py-3 px-2 border border-xmasGold/30 shadow-sm">
+                    <span id="cd-days" class="font-royal text-2xl sm:text-3xl font-bold text-xmasSage block">00</span>
+                    <span class="text-[10px] uppercase tracking-wider text-xmasInk/60 font-semibold">Days</span>
+                </div>
+                <div class="bg-white rounded-2xl py-3 px-2 border border-xmasGold/30 shadow-sm">
+                    <span id="cd-hours" class="font-royal text-2xl sm:text-3xl font-bold text-xmasSage block">00</span>
+                    <span class="text-[10px] uppercase tracking-wider text-xmasInk/60 font-semibold">Hours</span>
+                </div>
+                <div class="bg-white rounded-2xl py-3 px-2 border border-xmasGold/30 shadow-sm">
+                    <span id="cd-minutes" class="font-royal text-2xl sm:text-3xl font-bold text-xmasSage block">00</span>
+                    <span class="text-[10px] uppercase tracking-wider text-xmasInk/60 font-semibold">Mins</span>
+                </div>
+                <div class="bg-xmasBlush rounded-2xl py-3 px-2 border border-xmasRose/40 shadow-sm">
+                    <span id="cd-seconds" class="font-royal text-2xl sm:text-3xl font-bold text-xmasRoseDark block">00</span>
+                    <span class="text-[10px] uppercase tracking-wider text-xmasRoseDark/80 font-semibold">Secs</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- EVENT DETAILS CARD -->
+        <section class="xmas-card rounded-3xl p-6 sm:p-8 mb-6">
+            <h2 class="font-royal text-lg sm:text-xl font-bold text-xmasSage text-center mb-5 tracking-wide">
+                Event Details
+            </h2>
+
+            <div class="space-y-4 text-sm">
+                <!-- Date & Time -->
+                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/80 border border-xmasGold/25">
+                    <span class="text-xl shrink-0">📅</span>
+                    <div>
+                        <p class="font-semibold text-xmasInk">Monday, December 21, 2026</p>
+                        <p class="text-xs text-xmasInk/70 mt-0.5">6:00 PM – 8:00 PM WIB</p>
+                    </div>
+                </div>
+
+                <!-- Venue + Google Maps Link -->
+                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/80 border border-xmasGold/25">
+                    <span class="text-xl shrink-0">📍</span>
+                    <div class="flex-1">
+                        <p class="font-semibold text-xmasInk">Steak 21 • Bintaro Jaya Xchange (BXChange) Mall</p>
+                        <p class="text-xs text-xmasInk/70 mt-0.5">South Tangerang, Banten</p>
+                        <a href="https://maps.google.com/?q=Steak+21+Bintaro+Jaya+Xchange+Mall" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 mt-2.5 px-3.5 py-1.5 rounded-xl bg-xmasSage hover:opacity-90 text-white text-xs font-semibold transition shadow-sm">
+                            <span>🗺️</span>
+                            <span>Open in Google Maps</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Gift Exchange -->
+                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-xmasBlush/60 border border-xmasRose/30">
+                    <span class="text-xl shrink-0">🎁</span>
+                    <div>
+                        <p class="font-semibold text-xmasRoseDark">Mini Gift Exchange</p>
+                        <p class="text-xs text-xmasInk/75 mt-0.5 leading-relaxed">
+                            Max budget <strong>Rp15.000 / person</strong> — please wrap it in plain brown paper (e.g., <em>kertas coklat sampul buku</em>) so it stays cute &amp; mysterious!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Karaoke Night -->
+                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/80 border border-xmasGold/30">
+                    <span class="text-xl shrink-0">🎤</span>
+                    <div>
+                        <p class="font-semibold text-xmasSage">Dinner &amp; Karaoke Session</p>
+                        <p class="text-xs text-xmasInk/75 mt-0.5 leading-relaxed">
+                            Good news, girls! We can sing along and enjoy a fun karaoke session right at Steak 21 during dinner.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RSVP CARD (JJS MEMBER LIST + YES/NO BUTTONS + GOOGLE SHEETS) -->
+        <section class="bg-white/90 text-xmasInk rounded-3xl p-6 sm:p-8 shadow-xl border border-xmasGold/45 text-center">
+            <span class="inline-block text-2xl mb-2">🎁</span>
+            <h2 class="font-royal text-xl sm:text-2xl font-bold text-xmasRoseDark">RSVP</h2>
+            <p class="text-xs sm:text-sm text-xmasInk/70 mt-2 mb-6 max-w-md mx-auto leading-relaxed">
+                So we can reserve our table at <strong>Steak 21 BXChange</strong>, tap your name below and let us know if you can make it!
+            </p>
+
+            <div class="max-w-md mx-auto space-y-5">
+                <!-- Selectable JJS Member List -->
+                <div class="text-left">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-xmasSage mb-2.5 text-center">
+                        1. Select Your Name
+                    </p>
+                    <div id="member-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <!-- Buttons rendered by JavaScript from jjsMembers array -->
+                    </div>
+                </div>
+
+                <!-- YES / NO Buttons -->
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-xmasSage mb-2.5">
+                        2. Will You Join Us?
+                    </p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="btn-yes" type="button" onclick="selectRSVP('Yes')" class="py-3 px-4 rounded-xl border-2 border-xmasSage/30 bg-xmasCream text-xmasSage font-semibold text-sm transition hover:border-xmasSage cursor-pointer flex items-center justify-center gap-1.5">
+                            <span>✅</span>
+                            <span>Yes, I’m In!</span>
+                        </button>
+                        <button id="btn-no" type="button" onclick="selectRSVP('No')" class="py-3 px-4 rounded-xl border-2 border-xmasRose/30 bg-xmasCream text-xmasRoseDark font-semibold text-sm transition hover:border-xmasRose cursor-pointer flex items-center justify-center gap-1.5">
+                            <span>🤍</span>
+                            <span>Can’t Make It</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Optional Note -->
+                <input id="guest-note" type="text" placeholder="Optional note (e.g., arriving 10 mins late)" class="w-full px-4 py-2.5 rounded-xl border border-xmasGold/40 text-xs focus:outline-none focus:ring-2 focus:ring-xmasRose/40 bg-xmasCream/60 text-xmasInk placeholder:text-xmasInk/45" />
+
+                <button id="submit-rsvp-btn" type="button" onclick="submitRSVPToSheet()" class="w-full py-3.5 px-6 rounded-xl bg-xmasRose hover:bg-xmasRoseDark text-white font-semibold text-sm sm:text-base shadow-md transition active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60">
+                    <span id="submit-rsvp-label">💌 Send RSVP</span>
+                </button>
+
+                <!-- Feedback Message -->
+                <div id="rsvp-feedback" class="hidden mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-medium"></div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center mt-12 text-xs text-xmasInk/60">
+            <p class="font-royal text-xmasSage tracking-widest uppercase text-[11px]">J J S • Merry Christmas &amp; Warm Wishes</p>
+            <p class="mt-1">See you at Steak 21 BXChange Mall • December 21, 2026</p>
+        </footer>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-xmasSage text-white font-semibold text-xs shadow-lg opacity-0 pointer-events-none transition-all duration-300">
+        Saved!
+    </div>
+
+    <!-- RSVP Result Popup Modal (Happy for Yes / Sad for No) -->
+    <div id="rsvp-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-xmasInk/45 backdrop-blur-sm transition-opacity duration-300" onclick="closeRSVPModal(event)">
+        <div class="bg-xmasCream text-xmasInk rounded-3xl max-w-sm w-full p-6 sm:p-8 shadow-2xl border-2 border-xmasGold/50 relative text-center" onclick="event.stopPropagation()">
+            <button type="button" onclick="closeRSVPModal()" aria-label="Close popup" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-xmasBlush hover:bg-xmasRose hover:text-white text-xmasRoseDark font-bold flex items-center justify-center cursor-pointer transition">
+                ✕
+            </button>
+            <div id="rsvp-modal-emoji" class="text-5xl mb-3">🎄</div>
+            <h3 id="rsvp-modal-title" class="font-royal text-xl font-bold text-xmasSage mb-2">Yay!</h3>
+            <p id="rsvp-modal-message" class="text-xs sm:text-sm text-xmasInk/75 leading-relaxed mb-6">
+                Your RSVP has been saved.
+            </p>
+            <button type="button" onclick="closeRSVPModal()" id="rsvp-modal-btn" class="w-full py-3 rounded-xl bg-xmasSage hover:opacity-90 text-white font-semibold text-sm shadow-md transition cursor-pointer">
+                Done
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Spinning Vinyl Disc Music Button (Bottom-Right Corner — Hidden on Cover Page) -->
+    <div id="floating-music-widget" class="hidden fixed bottom-5 right-5 z-50 flex-col items-end gap-2.5">
+        <!-- Expandable Spotify Mini Player Popup -->
+        <div id="music-popup" class="hidden w-[290px] sm:w-[320px] bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border border-xmasGold/50">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span class="text-[11px] font-semibold text-xmasSage uppercase tracking-wider">🎵 Last Christmas • Wham!</span>
+                <button type="button" onclick="toggleMusicPopup()" class="w-6 h-6 rounded-full bg-xmasBlush text-xmasRoseDark text-xs font-bold flex items-center justify-center hover:bg-xmasRose hover:text-white transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+            <iframe
+                style="border-radius:12px"
+                src="https://open.spotify.com/embed/track/2FRnf9qhLbvw8fu4IBXx78?utm_source=generator&theme=0"
+                width="100%"
+                height="80"
+                frameBorder="0"
+                allowfullscreen=""
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy">
+            </iframe>
+        </div>
+
+        <!-- Rolling Vinyl Disc Button -->
+        <button id="disc-btn" type="button" onclick="toggleMusicPopup()" aria-label="Toggle Christmas Music"
+                class="group relative w-14 h-14 rounded-full shadow-[0_8px_24px_rgba(110,90,78,0.28)] border-2 border-xmasGold bg-gradient-to-tr from-[#2A231F] via-[#4A3F38] to-[#2A231F] flex items-center justify-center cursor-pointer transition-transform hover:scale-105 active:scale-95">
+            <!-- Vinyl Grooves & Spinning Emblem -->
+            <div id="vinyl-disc" class="w-full h-full rounded-full flex items-center justify-center disc-spinning relative">
+                <div class="absolute inset-1.5 rounded-full border border-white/15"></div>
+                <div class="absolute inset-3 rounded-full border border-white/10"></div>
+                <!-- Center Rose-Gold Label -->
+                <div class="w-6 h-6 rounded-full bg-xmasRose border-2 border-xmasCream flex items-center justify-center text-[10px] shadow-inner">
+                    🎵
+                </div>
+            </div>
+        </button>
+    </div>
+
+    <script>
+        // Stage 1 -> Stage 2: Open Invitation from Landing Cover
+        function openInvitation() {
+            const cover = document.getElementById("cover-screen");
+            if (cover) {
+                cover.classList.add("is-opened");
+            }
+            document.body.classList.remove("overflow-hidden");
+
+            // Show floating spinning vinyl disc only on the main page
+            const musicWidget = document.getElementById("floating-music-widget");
+            if (musicWidget) {
+                musicWidget.classList.remove("hidden");
+                musicWidget.classList.add("flex");
+            }
+        }
+
+        // Open/Close RSVP Popup Modal
+        function openRSVPModal(name, status) {
+            const modal = document.getElementById("rsvp-modal");
+            const emojiEl = document.getElementById("rsvp-modal-emoji");
+            const titleEl = document.getElementById("rsvp-modal-title");
+            const msgEl = document.getElementById("rsvp-modal-message");
+            const btnEl = document.getElementById("rsvp-modal-btn");
+
+            if (!modal) return;
+
+            if (status === "Yes") {
+                emojiEl.innerText = "🎉🎄";
+                titleEl.innerText = "Yay, Can't Wait to See You!";
+                titleEl.className = "font-royal text-xl font-bold text-xmasSage mb-2";
+                msgEl.innerHTML = `Woohoo, <strong>${name}</strong>! Your <strong>Yes</strong> RSVP is saved. Don’t forget your cute <strong>max Rp15.000 gift</strong> wrapped in plain brown paper — let’s eat steak &amp; sing karaoke together! ✨`;
+                btnEl.className = "w-full py-3 rounded-xl bg-xmasSage hover:opacity-90 text-white font-semibold text-sm shadow-md transition cursor-pointer";
+                btnEl.innerText = "See You Soon! 🤍";
+            } else {
+                emojiEl.innerText = "🥺🤍";
+                titleEl.innerText = "We’re Going to Miss You!";
+                titleEl.className = "font-royal text-xl font-bold text-xmasRoseDark mb-2";
+                msgEl.innerHTML = `Aww, so sad you can’t make it this time, <strong>${name}</strong>! We’ve noted your <strong>No</strong> RSVP. Sending warm Christmas hugs — we’ll definitely catch up on the next JJS hangout! 🎄`;
+                btnEl.className = "w-full py-3 rounded-xl bg-xmasRose hover:bg-xmasRoseDark text-white font-semibold text-sm shadow-md transition cursor-pointer";
+                btnEl.innerText = "Okay, Next Time! 💕";
+            }
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeRSVPModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const modal = document.getElementById("rsvp-modal");
+            if (modal) {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+        }
+
+        // Toggle Floating Music Popup
+        function toggleMusicPopup() {
+            const popup = document.getElementById("music-popup");
+            if (!popup) return;
+            popup.classList.toggle("hidden");
+        }
+
+        // Deployed Google Apps Script Web App URL
+        const googleSheetWebAppUrl = "https://script.google.com/macros/s/AKfycbyllf3DRGP5kpqybWkZ1Vldy5H0eznVzFnPBKqlVQq8Yol2ErNnLSEu5NIHvGD-7iOk1Q/exec";
+
+        // Customize the JJS girls' names here!
+        const jjsMembers = [
+            "Riani",
+            "Eva",
+            "Anisa",
+            "Divany",
+            "Nelcy",
+            "Niken",
+            "Grivia",
+            "Nabila",
+            "Chintya",
+            "Nerissa",
+            "Karina",
+            "Shannia",
+            "Irene",
+            "Ruth",
+            "Angel",
+            "Hepni",
+            "Fiah",
+            "Syadza",
+            "Andrea",
+            "Christin",
+            "Odel"
+        ];
+
+        let selectedMember = "";
+        let selectedStatus = "";
+
+        // Render selectable member buttons
+        function renderMemberList() {
+            const container = document.getElementById("member-list");
+            if (!container) return;
+            container.innerHTML = "";
+
+            jjsMembers.forEach(name => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.innerText = name;
+                btn.className = "member-btn py-2.5 px-3 rounded-xl border border-xmasGold/35 bg-xmasCream text-xmasInk/85 text-xs sm:text-sm font-medium transition hover:border-xmasSage hover:bg-white cursor-pointer";
+                btn.onclick = () => selectMember(name, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectMember(name, clickedBtn) {
+            selectedMember = name;
+            document.querySelectorAll(".member-btn").forEach(btn => {
+                btn.className = "member-btn py-2.5 px-3 rounded-xl border border-xmasGold/35 bg-xmasCream text-xmasInk/85 text-xs sm:text-sm font-medium transition hover:border-xmasSage hover:bg-white cursor-pointer";
+            });
+            clickedBtn.className = "member-btn py-2.5 px-3 rounded-xl border-2 border-xmasSage bg-xmasSage text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer";
+        }
+
+        // 1. Countdown Timer to December 21, 2026 at 18:00 WIB
+        const targetDate = new Date("2026-12-21T18:00:00+07:00").getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            const daysEl = document.getElementById("cd-days");
+            const hoursEl = document.getElementById("cd-hours");
+            const minsEl = document.getElementById("cd-minutes");
+            const secsEl = document.getElementById("cd-seconds");
+
+            if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+
+            if (distance <= 0) {
+                daysEl.innerText = "00";
+                hoursEl.innerText = "00";
+                minsEl.innerText = "00";
+                secsEl.innerText = "00";
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            daysEl.innerText = String(days).padStart(2, '0');
+            hoursEl.innerText = String(hours).padStart(2, '0');
+            minsEl.innerText = String(minutes).padStart(2, '0');
+            secsEl.innerText = String(seconds).padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // 2. Select Yes or No
+        function selectRSVP(status) {
+            selectedStatus = status;
+            const btnYes = document.getElementById("btn-yes");
+            const btnNo = document.getElementById("btn-no");
+
+            btnYes.className = "py-3 px-4 rounded-xl border-2 border-xmasSage/30 bg-xmasCream text-xmasSage font-semibold text-sm transition hover:border-xmasSage cursor-pointer flex items-center justify-center gap-1.5";
+            btnNo.className = "py-3 px-4 rounded-xl border-2 border-xmasRose/30 bg-xmasCream text-xmasRoseDark font-semibold text-sm transition hover:border-xmasRose cursor-pointer flex items-center justify-center gap-1.5";
+
+            if (status === "Yes") {
+                btnYes.className = "py-3 px-4 rounded-xl border-2 border-xmasSage bg-xmasSage text-white font-semibold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5";
+            } else {
+                btnNo.className = "py-3 px-4 rounded-xl border-2 border-xmasRose bg-xmasRose text-white font-semibold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5";
+            }
+        }
+
+        // Helper Toast
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.innerText = msg;
+            toast.classList.remove("opacity-0");
+            toast.classList.add("opacity-100");
+            setTimeout(() => {
+                toast.classList.remove("opacity-100");
+                toast.classList.add("opacity-0");
+            }, 2800);
+        }
+
+        // 3. Submit RSVP to Google Sheets
+        async function submitRSVPToSheet() {
+            const noteInput = document.getElementById("guest-note").value.trim();
+            const submitBtn = document.getElementById("submit-rsvp-btn");
+            const submitLabel = document.getElementById("submit-rsvp-label");
+            const feedback = document.getElementById("rsvp-feedback");
+
+            if (!selectedMember) {
+                showToast("Please select your name first! ✨");
+                return;
+            }
+            if (!selectedStatus) {
+                showToast("Please choose Yes or Can’t Make It! 💖");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitLabel.innerText = "Sending...";
+
+            const payload = {
+                name: selectedMember,
+                status: selectedStatus,
+                note: noteInput || "-",
+                timestamp: new Date().toLocaleString("en-GB", { timeZone: "Asia/Jakarta" })
+            };
+
+            try {
+                if (googleSheetWebAppUrl && googleSheetWebAppUrl !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+                    await fetch(googleSheetWebAppUrl, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                }
+
+                if (selectedStatus === "Yes") {
+                    feedback.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-medium bg-[#EDF3EE] text-[#3F5947] border border-xmasSage/40";
+                    feedback.innerHTML = `Yay, thank you <strong>${selectedMember}</strong>! Your RSVP (<strong>Yes</strong>) has been saved. Can’t wait to see you at Steak 21 BXChange! 🎄✨`;
+                    if (typeof confetti === "function") {
+                        confetti({
+                            particleCount: 85,
+                            spread: 70,
+                            origin: { y: 0.7 },
+                            colors: ['#6E8575', '#C98A8A', '#C9A875', '#FCF8F4']
+                        });
+                    }
+                } else {
+                    feedback.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-medium bg-xmasBlush text-xmasRoseDark border border-xmasRose/40";
+                    feedback.innerHTML = `Thanks for letting us know, <strong>${selectedMember}</strong>! We’ve recorded <strong>No</strong>. Hope you can join the next JJS hangout! 🤍`;
+                }
+
+                // Show custom popup modal matching Yes (happy) or No (sad)
+                openRSVPModal(selectedMember, selectedStatus);
+                showToast("RSVP saved successfully! 💌");
+            } catch (err) {
+                feedback.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200";
+                feedback.innerText = "Oops, something went wrong. Please try again in a moment!";
+            } finally {
+                submitBtn.disabled = false;
+                submitLabel.innerText = "💌 Send RSVP";
+            }
+        }
+
+        // 4. Soft Falling Snow Animation
+        const canvas = document.getElementById("snow-canvas");
+        const ctx = canvas.getContext("2d");
+        let snowflakes = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createSnowflakes() {
+            const count = Math.min(50, Math.floor(window.innerWidth / 25));
+            snowflakes = Array.from({ length: count }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.5 + 1,
+                speedY: Math.random() * 0.65 + 0.3,
+                speedX: Math.random() * 0.35 - 0.175,
+                opacity: Math.random() * 0.55 + 0.3
+            }));
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            snowflakes.forEach(flake => {
+                ctx.beginPath();
+                ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                ctx.fill();
+
+                flake.y += flake.speedY;
+                flake.x += flake.speedX;
+
+                if (flake.y > canvas.height) {
+                    flake.y = -5;
+                    flake.x = Math.random() * canvas.width;
+                }
+                if (flake.x > canvas.width) flake.x = 0;
+                if (flake.x < 0) flake.x = canvas.width;
+            });
+            requestAnimationFrame(animateSnow);
+        }
+
+        window.addEventListener("resize", () => {
+            resizeCanvas();
+            createSnowflakes();
+        });
+
+        window.onload = function () {
+            renderMemberList();
+            resizeCanvas();
+            createSnowflakes();
+            animateSnow();
+        };
+    </script>
+</body>
+</html>
