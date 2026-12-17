@@ -255,7 +255,7 @@
                 <!-- Selectable JJS Member List -->
                 <div class="text-left">
                     <p class="text-xs font-semibold uppercase tracking-wider text-xmasSage mb-2.5 text-center">
-                        1. Select Your Name
+1. Select Your Name
                     </p>
                     <div id="member-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                         <!-- Buttons rendered by JavaScript from jjsMembers array -->
@@ -265,7 +265,7 @@
                 <!-- YES / NO Buttons -->
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-xmasSage mb-2.5">
-                        2. Will You Join Us?
+2. Will You Join Us?
                     </p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                         <button id="btn-yes" type="button" onclick="selectRSVP('Yes')" class="w-full py-3 px-3 rounded-xl border-2 border-xmasSage/30 bg-xmasCream text-xmasSage font-semibold text-sm transition hover:border-xmasSage cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap">
@@ -631,6 +631,7 @@
         function selectMember(name, clickedBtn) {
             selectedMember = name;
             document.querySelectorAll(".member-btn").forEach(btn => {
+                if (btn.disabled) return;
                 btn.className = "member-btn py-2.5 px-3 rounded-xl border border-xmasGold/35 bg-xmasCream text-xmasInk/85 text-xs sm:text-sm font-medium transition hover:border-xmasSage hover:bg-white cursor-pointer";
             });
             clickedBtn.className = "member-btn py-2.5 px-3 rounded-xl border-2 border-xmasSage bg-xmasSage text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer";
@@ -847,7 +848,87 @@
             } catch (e) {}
         }
 
+        // ===== Sinkronisasi dengan Google Sheet (sumber kebenaran) =====
+        function hasName(list, name) {
+            const target = String(name || "").trim().toLowerCase();
+            return list.some(n => String(n).trim().toLowerCase() === target);
+        }
+
+        // Ambil daftar nama yang sudah RSVP. Return null jika gagal (jaringan/timeout/respons rusak).
+        async function fetchRSVPNames() {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 8000);
+            try {
+                const res = await fetch(googleSheetWebAppUrl + "?t=" + Date.now(), { signal: controller.signal });
+                const data = await res.json();
+                if (data && Array.isArray(data.names) && !data.error) return data.names;
+                return null;
+            } catch (err) {
+                console.warn("fetchRSVPNames failed:", err);
+                return null;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        // Kirim RSVP. Return "success" | "duplicate" | "error" | kode lain dari server.
+        async function postRSVP(payload) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 15000);
+            try {
+                const res = await fetch(googleSheetWebAppUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
+                const data = await res.json();
+                return data && data.result ? data.result : "error";
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        // Nonaktifkan tombol nama yang sudah tercatat di sheet
+        function applyServerLocks(names) {
+            document.querySelectorAll(".member-btn").forEach(btn => {
+                if (hasName(names, btn.innerText)) {
+                    btn.disabled = true;
+                    btn.title = "Sudah RSVP";
+                    btn.className = "member-btn py-2.5 px-3 rounded-xl border border-xmasGold/25 bg-xmasCream/50 text-xmasInk/40 text-xs sm:text-sm font-medium cursor-not-allowed line-through after:content-['_✓'] after:no-underline";
+                    if (selectedMember && hasName([selectedMember], btn.innerText)) selectedMember = "";
+                }
+            });
+        }
+
+        // Inisialisasi: sheet menentukan siapa yang terkunci
+        async function initRSVPState() {
+            const names = await fetchRSVPNames();
+
+            let cached = null;
+            try {
+                const raw = localStorage.getItem(RSVP_CACHE_KEY);
+                if (raw) cached = JSON.parse(raw);
+            } catch (e) {}
+
+            if (names) {
+                // Baris dihapus admin dari sheet -> buka kunci lokal
+                if (cached && cached.name && !hasName(names, cached.name)) {
+                    try { localStorage.removeItem(RSVP_CACHE_KEY); } catch (e) {}
+                    cached = null;
+                }
+                applyServerLocks(names);
+            }
+
+            // Jika sheet tidak terjangkau, tetap pakai kunci lokal (fail-safe)
+            if (cached) loadCachedRSVP();
+        }
+
+        let isSubmitting = false;
+
         async function submitRSVPToSheet() {
+            if (isSubmitting) return;
+
             const noteInput = document.getElementById("guest-note").value.trim();
             const submitBtn = document.getElementById("submit-rsvp-btn");
             const submitLabel = document.getElementById("submit-rsvp-label");
@@ -866,6 +947,7 @@
                 return;
             }
 
+            isSubmitting = true;
             submitBtn.disabled = true;
             submitLabel.innerText = "Sending...";
 
@@ -881,46 +963,60 @@
                 timestamp: new Date().toLocaleString("en-GB", { timeZone: "Asia/Jakarta" })
             };
 
+            let outcome = "error";
             try {
-                if (googleSheetWebAppUrl && googleSheetWebAppUrl !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
-                    await fetch(googleSheetWebAppUrl, {
-                        method: "POST",
-                        mode: "no-cors",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify(payload)
-                    });
-                }
-
-                // Save to localStorage cache so data & snack color persist on reload
-                const savedData = {
-                    name: selectedMember,
-                    status: selectedStatus,
-                    rawNote: noteInput,
-                    timestamp: payload.timestamp
-                };
-                try {
-                    localStorage.setItem(RSVP_CACHE_KEY, JSON.stringify(savedData));
-                } catch (e) {}
-
-                if (selectedStatus === "Yes" && typeof confetti === "function") {
-                    confetti({
-                        particleCount: 85,
-                        spread: 70,
-                        origin: { y: 0.7 },
-                        colors: ['#6E8575', '#C98A8A', '#C9A875', '#FCF8F4']
-                    });
-                }
-
-                lockRSVPForm(savedData);
-                openRSVPModal(selectedMember, selectedStatus, assignedColorObj);
-                showToast("RSVP saved successfully! 💌");
+                outcome = await postRSVP(payload);
             } catch (err) {
+                console.error("RSVP POST failed:", err);
+                // Respons gagal dibaca, tapi data mungkin sudah masuk: verifikasi ke sheet
+                const names = await fetchRSVPNames();
+                if (names && hasName(names, payload.name)) outcome = "success";
+            }
+
+            isSubmitting = false;
+
+            if (outcome === "duplicate") {
+                const names = await fetchRSVPNames();
+                if (names) applyServerLocks(names);
+                selectedMember = "";
+                submitBtn.disabled = false;
+                submitLabel.innerText = "💌 Send RSVP";
+                showToast("Nama ini sudah RSVP sebelumnya 🔒");
+                return;
+            }
+
+            if (outcome !== "success") {
                 feedback.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200";
                 feedback.innerText = "Oops, something went wrong. Please try again in a moment!";
                 feedback.classList.remove("hidden");
                 submitBtn.disabled = false;
                 submitLabel.innerText = "💌 Send RSVP";
+                return;
             }
+
+            // Simpan cache lokal agar kartu pass tetap tampil saat reload
+            const savedData = {
+                name: payload.name,
+                status: payload.status,
+                rawNote: noteInput,
+                timestamp: payload.timestamp
+            };
+            try {
+                localStorage.setItem(RSVP_CACHE_KEY, JSON.stringify(savedData));
+            } catch (e) {}
+
+            if (payload.status === "Yes" && typeof confetti === "function") {
+                confetti({
+                    particleCount: 85,
+                    spread: 70,
+                    origin: { y: 0.7 },
+                    colors: ['#6E8575', '#C98A8A', '#C9A875', '#FCF8F4']
+                });
+            }
+
+            lockRSVPForm(savedData);
+            openRSVPModal(payload.name, payload.status, assignedColorObj);
+            showToast("RSVP saved successfully! 💌");
         }
 
         // 4. Soft Falling Snow Animation
@@ -975,7 +1071,7 @@
 
         window.onload = function () {
             renderMemberList();
-            loadCachedRSVP();
+            initRSVPState();
             initDraggableDisc();
             resizeCanvas();
             createSnowflakes();
