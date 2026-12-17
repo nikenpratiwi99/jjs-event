@@ -257,6 +257,11 @@
                     <p class="text-xs font-semibold uppercase tracking-wider text-xmasSage mb-2.5 text-center">
 1. Select Your Name
                     </p>
+                    <div class="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 mb-3 text-[10px] text-xmasInk/60">
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-xmasSage/70"></span>Joining</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-xmasRose/70"></span>Can’t make it</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border border-xmasGold/70 bg-xmasCream"></span>Not RSVP’d yet</span>
+                    </div>
                     <div id="member-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                         <!-- Buttons rendered by JavaScript from jjsMembers array -->
                     </div>
@@ -804,6 +809,7 @@
                 btn.disabled = true;
                 btn.classList.add("cursor-not-allowed");
                 if (btn.innerText === savedData.name) {
+                    btn.dataset.self = "1";
                     btn.className = "member-btn py-2.5 px-3 rounded-xl border-2 border-xmasSage bg-xmasSage text-white text-xs sm:text-sm font-semibold shadow-sm cursor-not-allowed";
                 } else {
                     btn.className = "member-btn py-2.5 px-3 rounded-xl border border-xmasGold/25 bg-xmasCream/50 text-xmasInk/40 text-xs sm:text-sm font-medium cursor-not-allowed";
@@ -849,6 +855,9 @@
         }
 
         // ===== Sinkronisasi dengan Google Sheet (sumber kebenaran) =====
+        // Status RSVP per nama (key: nama lowercase) dari Google Sheet
+        let rsvpStatusByName = {};
+
         function hasName(list, name) {
             const target = String(name || "").trim().toLowerCase();
             return list.some(n => String(n).trim().toLowerCase() === target);
@@ -861,7 +870,15 @@
             try {
                 const res = await fetch(googleSheetWebAppUrl + "?t=" + Date.now(), { signal: controller.signal });
                 const data = await res.json();
-                if (data && Array.isArray(data.names) && !data.error) return data.names;
+                if (data && Array.isArray(data.names) && !data.error) {
+                    rsvpStatusByName = {};
+                    if (Array.isArray(data.rsvps)) {
+                        data.rsvps.forEach(r => {
+                            rsvpStatusByName[String(r.name).trim().toLowerCase()] = String(r.status).trim();
+                        });
+                    }
+                    return data.names;
+                }
                 return null;
             } catch (err) {
                 console.warn("fetchRSVPNames failed:", err);
@@ -889,15 +906,28 @@
             }
         }
 
-        // Nonaktifkan tombol nama yang sudah tercatat di sheet
+        // Tandai tombol nama yang sudah RSVP: bold + warna sesuai status (Yes = sage, No = rose)
         function applyServerLocks(names) {
+            const base = "member-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold cursor-not-allowed shadow-sm ";
             document.querySelectorAll(".member-btn").forEach(btn => {
-                if (hasName(names, btn.innerText)) {
-                    btn.disabled = true;
+                if (btn.dataset.self === "1") return; // tombol milik perangkat ini tetap highlight sendiri
+                if (!hasName(names, btn.innerText)) return;
+
+                const status = rsvpStatusByName[btn.innerText.trim().toLowerCase()];
+                btn.disabled = true;
+
+                if (status === "Yes") {
+                    btn.title = "Sudah RSVP: Joining";
+                    btn.className = base + "border-2 border-xmasSage/60 bg-xmasSage/15 text-xmasSage after:content-['_✓']";
+                } else if (status === "No") {
+                    btn.title = "Sudah RSVP: Can’t make it";
+                    btn.className = base + "border-2 border-xmasRose/60 bg-xmasRose/15 text-xmasRoseDark after:content-['_🤍']";
+                } else {
                     btn.title = "Sudah RSVP";
-                    btn.className = "member-btn py-2.5 px-3 rounded-xl border border-xmasGold/25 bg-xmasCream/50 text-xmasInk/40 text-xs sm:text-sm font-medium cursor-not-allowed line-through after:content-['_✓'] after:no-underline";
-                    if (selectedMember && hasName([selectedMember], btn.innerText)) selectedMember = "";
+                    btn.className = base + "border-2 border-xmasGold/60 bg-xmasGold/15 text-xmasInk/80 after:content-['_✓']";
                 }
+
+                if (selectedMember && hasName([selectedMember], btn.innerText)) selectedMember = "";
             });
         }
 
@@ -917,11 +947,11 @@
                     try { localStorage.removeItem(RSVP_CACHE_KEY); } catch (e) {}
                     cached = null;
                 }
-                applyServerLocks(names);
             }
 
             // Jika sheet tidak terjangkau, tetap pakai kunci lokal (fail-safe)
             if (cached) loadCachedRSVP();
+            if (names) applyServerLocks(names);
         }
 
         let isSubmitting = false;
