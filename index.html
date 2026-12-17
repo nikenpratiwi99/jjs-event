@@ -225,7 +225,7 @@
                     <div>
                         <p class="font-semibold text-xmasRoseDark">Mini Gift Exchange • Color Snack Theme</p>
                         <p class="text-xs text-xmasInk/75 mt-0.5 leading-relaxed">
-                            Bring a snack matching your <strong>unique assigned color</strong> (no two people get the same color!). Submit your <strong>Yes</strong> RSVP below to reveal your color.
+                            Bring a <strong>snack (food or drink)</strong> matching your <strong>unique assigned color</strong> (no two people get the same color!). Submit your <strong>Yes</strong> RSVP below to reveal your color.
                         </p>
                     </div>
                 </div>
@@ -455,7 +455,8 @@
             modal.classList.add("hidden");
             modal.classList.remove("flex");
         }
-        // Customize the JJS girls' names here! (Christin, Fiah, Ruth, Angel, Andrea, Odel removed)
+
+        // All 21 JJS members listed (7 confirmed not joining get no snack color)
         const jjsMembers = [
             "Riani",
             "Eva",
@@ -469,12 +470,29 @@
             "Nerissa",
             "Karina",
             "Shannia",
-            "Irene",
             "Hepni",
-            "Syadza"
+            "Syadza",
+            "Christin",
+            "Fiah",
+            "Ruth",
+            "Angel",
+            "Andrea",
+            "Odel",
+            "Irene"
         ];
 
-        // 15 unique, everyday snack-friendly colors (1-to-1 mapped to jjsMembers so no two people get the same color!)
+        // Members who already confirmed they can't make it (no snack color assigned)
+        const nonAttendingMembers = [
+            "Christin",
+            "Fiah",
+            "Ruth",
+            "Angel",
+            "Andrea",
+            "Odel",
+            "Irene"
+        ];
+
+        // 14 unique, everyday snack-friendly colors (mapped only to the 14 active members)
         const snackColors = [
             { name: "Merah (Red)", hex: "#DC2626", bg: "#FEE2E2", text: "#991B1B" },
             { name: "Biru (Blue)", hex: "#2563EB", bg: "#DBEAFE", text: "#1E40AF" },
@@ -489,14 +507,15 @@
             { name: "Abu-abu (Grey)", hex: "#6B7280", bg: "#F3F4F6", text: "#374151" },
             { name: "Emas (Gold)", hex: "#D4AF37", bg: "#FEF3C7", text: "#92400E" },
             { name: "Krem (Cream)", hex: "#E7D5B8", bg: "#FAF3E8", text: "#6B5436" },
-            { name: "Biru Muda (Light Blue)", hex: "#38BDF8", bg: "#E0F2FE", text: "#075985" },
-            { name: "Hijau Muda (Light Green)", hex: "#84CC16", bg: "#ECFCCB", text: "#3F6212" }
+            { name: "Biru Muda (Light Blue)", hex: "#38BDF8", bg: "#E0F2FE", text: "#075985" }
         ];
 
-        // Deterministic unique color assignment per member
+        // Deterministic unique color assignment per active member (returns null for non-attending list)
         function getAssignedColor(name) {
-            const idx = jjsMembers.indexOf(name);
-            if (idx === -1) return snackColors[0];
+            if (nonAttendingMembers.includes(name)) return null;
+            const activeMembers = jjsMembers.filter(m => !nonAttendingMembers.includes(m));
+            const idx = activeMembers.indexOf(name);
+            if (idx === -1) return null;
             return snackColors[idx % snackColors.length];
         }
 
