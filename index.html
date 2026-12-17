@@ -14,81 +14,24 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
 
     <script>
-        // Built-in soft Web Audio music box fallback (no external MP3 needed!)
-        let musicBoxInterval = null;
-        let isMusicBoxPlaying = false;
-        let audioCtx = null;
-
-        function startMusicBox() {
-            if (isMusicBoxPlaying) return;
-            try {
-                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-                if (audioCtx.state === "suspended") audioCtx.resume();
-                isMusicBoxPlaying = true;
-
-                // Soft festive "We Wish You a Merry Christmas" music box notes (Hz)
-                const notes = [
-                    392.00, 523.25, 523.25, 587.33, 523.25, 493.88, 440.00, 440.00,
-                    440.00, 587.33, 587.33, 659.25, 587.33, 523.25, 493.88, 392.00,
-                    392.00, 659.25, 659.25, 698.46, 659.25, 587.33, 523.25, 440.00,
-                    392.00, 392.00, 440.00, 587.33, 493.88, 523.25, 0
-                ];
-                let idx = 0;
-
-                musicBoxInterval = setInterval(() => {
-                    if (!isMusicBoxPlaying) return;
-                    const freq = notes[idx % notes.length];
-                    idx++;
-                    if (freq <= 0) return;
-
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = "sine";
-                    osc.frequency.value = freq;
-                    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.65);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + 0.68);
-                }, 460);
-            } catch (e) {
-                console.warn("AudioContext not supported:", e);
-            }
-        }
-
-        function stopMusicBox() {
-            isMusicBoxPlaying = false;
-            if (musicBoxInterval) {
-                clearInterval(musicBoxInterval);
-                musicBoxInterval = null;
-            }
-        }
-
-        // Stage 1 -> Stage 2: Open Invitation from Landing Cover
-        function openInvitation() {
-            const cover = document.getElementById("cover-screen");
-            if (cover) {
-                cover.classList.add("is-opened");
-            }
-            document.body.classList.remove("overflow-hidden");
-
-            // Show floating spinning vinyl disc only on the main page
-            const musicWidget = document.getElementById("floating-music-widget");
-            if (musicWidget) {
-                musicWidget.classList.remove("hidden");
-                musicWidget.classList.add("flex");
-            }
-
-            // Try auto-playing local MP3 on user gesture; fallback to built-in music box if missing
-            const bgAudio = document.getElementById("bg-audio");
-            if (bgAudio) {
-                bgAudio.play().catch(() => {
-                    startMusicBox();
-                });
-            } else {
-                startMusicBox();
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        xmasSage: '#6E8575',      /* Soft Eucalyptus Sage */
+                        xmasRose: '#C98A8A',      /* Soft Dusty Rose */
+                        xmasRoseDark: '#A86969',  /* Deeper Dusty Rose for Hover */
+                        xmasGold: '#C9A875',      /* Muted Champagne Gold */
+                        xmasCream: '#FCF8F4',     /* Warm Soft Ivory */
+                        xmasBlush: '#F4E9E7',     /* Soft Blush Tint */
+                        xmasInk: '#3B322C',       /* Soft Espresso Text */
+                    },
+                    fontFamily: {
+                        royal: ['Cinzel', 'serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
             }
         }
     </script>
@@ -138,7 +81,7 @@
             position: fixed;
             inset: 0;
             pointer-events: none;
-            z-index: 1;
+            z-index: 60;
         }
 
         /* Spinning Vinyl Disc Animation */
@@ -149,10 +92,8 @@
         .disc-spinning {
             animation: spinDisc 4.5s linear infinite;
         }
-
-        /* Cover / Landing Page Smooth Fade Out */
-        #cover-screen {
-            transition: opacity 0.7s ease, transform 0.7s ease, visibility 0.7s ease;
+        #floating-music-widget {
+            touch-action: none; /* Smooth vertical dragging on mobile */
         }
         #cover-screen.is-opened {
             opacity: 0;
@@ -181,9 +122,14 @@
                 Christmas Dinner
             </h1>
 
-            <button type="button" onclick="openInvitation()" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-xmasRose hover:bg-xmasRoseDark text-white font-semibold text-sm shadow-lg transition transform hover:-translate-y-0.5 active:scale-95 cursor-pointer">
-                <span>💌</span>
-                <span>Open Invitation</span>
+            <button type="button" onclick="openInvitation()" class="group relative inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-gradient-to-r from-xmasRose to-xmasRoseDark text-white font-medium text-sm tracking-wider uppercase shadow-[0_10px_25px_rgba(168,105,105,0.35)] border border-white/40 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(168,105,105,0.45)] active:scale-95 cursor-pointer overflow-hidden">
+                <!-- Subtle Gold Shimmer Sweep -->
+                <span class="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent"></span>
+                <!-- Minimalist Envelope Icon (No Emoji) -->
+                <svg class="w-4 h-4 relative z-10 opacity-90" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/>
+                </svg>
+                <span class="relative z-10">Open Invitation</span>
             </button>
         </div>
     </div>
@@ -374,8 +320,8 @@
         </div>
     </div>
 
-    <!-- Floating Spinning Vinyl Disc Music Button (Bottom-Right Corner — Hidden on Cover Page) -->
-    <div id="floating-music-widget" class="hidden fixed bottom-5 right-5 z-50 flex-col items-end gap-2.5">
+    <!-- Floating Spinning Vinyl Disc Music Button (Right Edge — Vertically Draggable, Hidden on Cover Page) -->
+    <div id="floating-music-widget" class="hidden fixed right-5 z-50 flex-col items-end gap-2.5" style="top: 78%;">
         <!-- Expandable Spotify Mini Player Popup -->
         <div id="music-popup" class="hidden w-[290px] sm:w-[320px] bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border border-xmasGold/50">
             <div class="flex items-center justify-between mb-2 px-1">
@@ -396,12 +342,21 @@
             </iframe>
         </div>
 
-        <!-- Rolling Vinyl Disc Button -->
-        <button id="disc-btn" type="button" onclick="toggleMusicPopup()" aria-label="Toggle Christmas Music"
-            class="w-14 h-14 rounded-full bg-xmasInk border-2 border-xmasGold shadow-xl flex items-center justify-center cursor-pointer transition transform hover:scale-105 active:scale-95">
-            <div id="vinyl-disc" class="w-11 h-11 rounded-full bg-gradient-to-tr from-xmasInk via-xmasSage to-xmasRose flex items-center justify-center disc-spinning border border-white/30">
-                <div class="w-4 h-4 rounded-full bg-xmasCream border-2 border-xmasGold flex items-center justify-center">
-                    <span class="w-1.5 h-1.5 rounded-full bg-xmasInk"></span>
+        <!-- Rolling Vinyl Disc Button with Illustrated Music Icon -->
+        <button id="disc-btn" type="button" aria-label="Toggle or Drag Christmas Music"
+            class="w-14 h-14 rounded-full bg-xmasInk border-2 border-xmasGold shadow-xl flex items-center justify-center cursor-grab active:cursor-grabbing transition transform hover:scale-105 active:scale-95 select-none">
+            <div id="vinyl-disc" class="relative w-12 h-12 rounded-full bg-gradient-to-tr from-[#2B2420] via-xmasSage to-xmasRose flex items-center justify-center disc-spinning border border-white/30 overflow-hidden">
+                <!-- Subtle Vinyl Grooves SVG -->
+                <svg class="absolute inset-0 w-full h-full opacity-35 pointer-events-none" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="28" stroke="#FFFFFF" stroke-width="0.8"/>
+                    <circle cx="32" cy="32" r="23" stroke="#FFFFFF" stroke-width="0.8"/>
+                    <circle cx="32" cy="32" r="18" stroke="#FFFFFF" stroke-width="0.8"/>
+                </svg>
+                <!-- Center Label with Music Note Icon -->
+                <div class="relative z-10 w-6 h-6 rounded-full bg-xmasCream border-2 border-xmasGold flex items-center justify-center shadow-sm">
+                    <svg class="w-3.5 h-3.5 text-xmasRoseDark" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+                    </svg>
                 </div>
             </div>
         </button>
@@ -416,6 +371,18 @@
         // Stage 1 -> Stage 2: Open Invitation from Landing Cover
         function openInvitation() {
             const cover = document.getElementById("cover-screen");
+            if (cover) {
+                cover.classList.add("is-opened");
+            }
+            document.body.classList.remove("overflow-hidden");
+
+            // Show floating spinning vinyl disc only on the main page
+            const musicWidget = document.getElementById("floating-music-widget");
+            if (musicWidget) {
+                musicWidget.classList.remove("hidden");
+                musicWidget.classList.add("flex");
+            }
+
             // Try auto-playing local MP3 straight from the chorus/highlight (18s)
             const bgAudio = document.getElementById("bg-audio");
             if (bgAudio) {
@@ -466,7 +433,16 @@
             modal.classList.remove("hidden");
             modal.classList.add("flex");
         }
-        // Toggle Floating Music Popup (also toggles MP3 or built-in music box play/pause)
+
+        function closeRSVPModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const modal = document.getElementById("rsvp-modal");
+            if (!modal) return;
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        // Toggle Floating Music Popup (also toggles MP3 play/pause if loaded)
         function toggleMusicPopup() {
             const bgAudio = document.getElementById("bg-audio");
             const vinylDisc = document.getElementById("vinyl-disc");
@@ -481,18 +457,69 @@
                 return;
             }
 
-            // If built-in music box is active, toggle it and also open/close the Spotify popup
-            if (isMusicBoxPlaying) {
-                stopMusicBox();
-                if (vinylDisc) vinylDisc.classList.remove("disc-spinning");
-            } else {
-                startMusicBox();
-                if (vinylDisc) vinylDisc.classList.add("disc-spinning");
-            }
-
             const popup = document.getElementById("music-popup");
             if (!popup) return;
             popup.classList.toggle("hidden");
+        }
+
+        // Vertically Draggable Music Disc (Always stays snapped to the right edge)
+        function initDraggableDisc() {
+            const widget = document.getElementById("floating-music-widget");
+            const discBtn = document.getElementById("disc-btn");
+            if (!widget || !discBtn) return;
+
+            let isDragging = false;
+            let hasMoved = false;
+            let startY = 0;
+            let startTop = 0;
+
+            const onStart = (clientY) => {
+                isDragging = true;
+                hasMoved = false;
+                startY = clientY;
+                startTop = widget.getBoundingClientRect().top;
+            };
+
+            const onMove = (clientY) => {
+                if (!isDragging) return;
+                const deltaY = clientY - startY;
+                if (Math.abs(deltaY) > 5) hasMoved = true;
+
+                // Keep disc strictly inside viewport height & pinned to right edge
+                const minTop = 72;
+                const maxTop = window.innerHeight - widget.offsetHeight - 20;
+                const newTop = Math.min(maxTop, Math.max(minTop, startTop + deltaY));
+                widget.style.top = `${newTop}px`;
+            };
+
+            const onEnd = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                if (!hasMoved) {
+                    toggleMusicPopup();
+                }
+            };
+
+            // Mouse events
+            discBtn.addEventListener("mousedown", (e) => {
+                e.preventDefault();
+                onStart(e.clientY);
+            });
+            window.addEventListener("mousemove", (e) => onMove(e.clientY));
+            window.addEventListener("mouseup", onEnd);
+
+            // Touch events (Mobile)
+            discBtn.addEventListener("touchstart", (e) => {
+                if (e.touches.length === 1) {
+                    onStart(e.touches[0].clientY);
+                }
+            }, { passive: true });
+            window.addEventListener("touchmove", (e) => {
+                if (isDragging && e.touches.length === 1) {
+                    onMove(e.touches[0].clientY);
+                }
+            }, { passive: true });
+            window.addEventListener("touchend", onEnd);
         }
 
         // Deployed Google Apps Script Web App URL
@@ -693,14 +720,14 @@
         }
 
         function createSnowflakes() {
-            const count = Math.min(50, Math.floor(window.innerWidth / 25));
+            const count = Math.min(65, Math.floor(window.innerWidth / 20));
             snowflakes = Array.from({ length: count }, () => ({
                 x: Math.random() * canvas.width,
                 y: Math.random() * canvas.height,
-                r: Math.random() * 2.5 + 1,
-                speedY: Math.random() * 0.65 + 0.3,
-                speedX: Math.random() * 0.35 - 0.175,
-                opacity: Math.random() * 0.55 + 0.3
+                r: Math.random() * 3.2 + 1.4,
+                speedY: Math.random() * 0.75 + 0.35,
+                speedX: Math.random() * 0.4 - 0.2,
+                opacity: Math.random() * 0.55 + 0.4
             }));
         }
 
@@ -710,6 +737,8 @@
                 ctx.beginPath();
                 ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                ctx.shadowColor = "rgba(201, 168, 117, 0.35)";
+                ctx.shadowBlur = 4;
                 ctx.fill();
 
                 flake.y += flake.speedY;
@@ -732,6 +761,7 @@
 
         window.onload = function () {
             renderMemberList();
+            initDraggableDisc();
             resizeCanvas();
             createSnowflakes();
             animateSnow();
