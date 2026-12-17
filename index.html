@@ -354,8 +354,13 @@
                 </svg>
                 <!-- Center Label with Music Note Icon -->
                 <div class="relative z-10 w-6 h-6 rounded-full bg-xmasCream border-2 border-xmasGold flex items-center justify-center shadow-sm">
-                    <svg class="w-3.5 h-3.5 text-xmasRoseDark" viewBox="0 0 24 24" fill="currentColor">
+                    <svg id="music-icon-on" class="w-3.5 h-3.5 text-xmasRoseDark" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+                    </svg>
+                    <svg id="music-icon-muted" class="w-3.5 h-3.5 text-xmasInk/60 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <line x1="23" y1="9" x2="17" y2="15"/>
+                        <line x1="17" y1="9" x2="23" y2="15"/>
                     </svg>
                 </div>
             </div>
@@ -434,25 +439,25 @@
             modal.classList.add("flex");
         }
 
-        function closeRSVPModal(event) {
-            if (event && event.target !== event.currentTarget) return;
-            const modal = document.getElementById("rsvp-modal");
-            if (!modal) return;
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        }
-
-        // Toggle Floating Music Popup (also toggles MP3 play/pause if loaded)
+        // Toggle Floating Music Popup (also toggles MP3 play/pause & mute icon)
         function toggleMusicPopup() {
             const bgAudio = document.getElementById("bg-audio");
             const vinylDisc = document.getElementById("vinyl-disc");
-            if (bgAudio && bgAudio.readyState >= 2) {
+            const iconOn = document.getElementById("music-icon-on");
+            const iconMuted = document.getElementById("music-icon-muted");
+
+            if (bgAudio && bgAudio.currentSrc) {
                 if (bgAudio.paused) {
+                    bgAudio.muted = false;
                     bgAudio.play().catch(() => {});
                     if (vinylDisc) vinylDisc.classList.add("disc-spinning");
+                    if (iconOn) iconOn.classList.remove("hidden");
+                    if (iconMuted) iconMuted.classList.add("hidden");
                 } else {
                     bgAudio.pause();
                     if (vinylDisc) vinylDisc.classList.remove("disc-spinning");
+                    if (iconOn) iconOn.classList.add("hidden");
+                    if (iconMuted) iconMuted.classList.remove("hidden");
                 }
                 return;
             }
@@ -483,7 +488,7 @@
             const onMove = (clientY) => {
                 if (!isDragging) return;
                 const deltaY = clientY - startY;
-                if (Math.abs(deltaY) > 5) hasMoved = true;
+                if (Math.abs(deltaY) > 10) hasMoved = true;
 
                 // Keep disc strictly inside viewport height & pinned to right edge
                 const minTop = 72;
